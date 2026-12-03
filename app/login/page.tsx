@@ -34,7 +34,19 @@ export default function page() {
         return;
       }
 
-      router.push("/");
+      const params = new URLSearchParams(window.location.search);
+      const requestedReturnTo = params.get("returnTo");
+
+      // Only allow safe, same-origin relative paths
+      const returnTo =
+        requestedReturnTo &&
+        requestedReturnTo.startsWith("/") &&
+        !requestedReturnTo.startsWith("//") &&
+        !requestedReturnTo.includes("\\")
+          ? requestedReturnTo
+          : "/";
+
+      router.push(returnTo);
       router.refresh();
     } catch {
       setError("Something went wrong. Try again.");
@@ -44,12 +56,12 @@ export default function page() {
   };
 
   return (
-    <main className={`min-h-screen flex items-center justify-center p-5 ${
-      dark ? "bg-neutral-950 text-white" : "bg-white text-neutral-900"
-    }`}>
-
+    <main
+      className={`min-h-screen flex items-center justify-center p-5 ${
+        dark ? "bg-neutral-950 text-white" : "bg-white text-neutral-900"
+      }`}
+    >
       <div className="w-full max-w-sm">
-
         <div className="flex justify-between items-center mb-10">
           <h1 className="text-xl font-semibold">Daily Task Tracker</h1>
 
@@ -67,7 +79,6 @@ export default function page() {
         </p>
 
         <form onSubmit={handleLogin} className="space-y-5">
-
           <div>
             <label className="block text-sm mb-2">Email</label>
             <input
@@ -96,20 +107,16 @@ export default function page() {
             />
           </div>
 
-          {error && (
-            <p className="text-sm text-red-500">{error}</p>
-          )}
+          {error && <p className="text-sm text-red-500">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className={`w-full rounded-md py-3 font-medium disabled:opacity-50 ${dark? "bg-white text-black" : "bg-black text-white "}`}
+            className={`w-full rounded-md py-3 font-medium disabled:opacity-50 ${dark ? "bg-white text-black" : "bg-black text-white "}`}
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
-
       </div>
     </main>
   );

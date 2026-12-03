@@ -12,6 +12,7 @@
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
     "@testing-library/user-event": "^14.6.13",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
@@ -20,7 +21,8 @@
     "mongoose": "^9.12.2",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
