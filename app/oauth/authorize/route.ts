@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Sign the validated request so the consent POST
-  // cannot replace its OAuth parameters.
+  // cannot replace its OAuth parameters
   const transaction = jwt.sign(
     {
       type: "oauth_consent",
