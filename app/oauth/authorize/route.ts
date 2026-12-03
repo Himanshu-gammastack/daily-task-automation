@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { getUser } from "@/utils/auth";
@@ -26,29 +25,23 @@ export async function GET(request: NextRequest) {
   if (!appUrl || !clientSecret || !transactionSecret) {
     return NextResponse.json(
       { error: "OAuth configuration missing" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
   if (clientId !== clientSecret) {
-    return NextResponse.json(
-      { error: "invalid_client" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "invalid_client" }, { status: 400 });
   }
 
   if (responseType !== "code") {
     return NextResponse.json(
       { error: "unsupported_response_type" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
-  if (!redirectUri || !state || state.length > 512) {
-    return NextResponse.json(
-      { error: "invalid_request" },
-      { status: 400 }
-    );
+  if (!redirectUri || !state || state.length > 4096) {
+    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
 
   let redirectUrl: URL;
@@ -56,10 +49,7 @@ export async function GET(request: NextRequest) {
   try {
     redirectUrl = new URL(redirectUri);
   } catch {
-    return NextResponse.json(
-      { error: "invalid_request" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
 
   if (
@@ -72,7 +62,7 @@ export async function GET(request: NextRequest) {
   ) {
     return NextResponse.json(
       { error: "invalid_redirect_uri" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -83,7 +73,7 @@ export async function GET(request: NextRequest) {
   ) {
     return NextResponse.json(
       { error: "invalid_request", message: "PKCE S256 is required" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -97,19 +87,13 @@ export async function GET(request: NextRequest) {
     scopes.length === 0 ||
     scopes.some((scope) => !allowedScopes.includes(scope))
   ) {
-    return NextResponse.json(
-      { error: "invalid_scope" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "invalid_scope" }, { status: 400 });
   }
 
   const resource = params.get("resource") || `${appUrl}/api/mcp`;
 
   if (resource !== `${appUrl}/api/mcp`) {
-    return NextResponse.json(
-      { error: "invalid_target" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "invalid_target" }, { status: 400 });
   }
 
   const userId = getUser(request);
@@ -136,7 +120,7 @@ export async function GET(request: NextRequest) {
       resource,
     },
     transactionSecret,
-    { expiresIn: "10m" }
+    { expiresIn: "10m" },
   );
 
   const consentUrl = new URL("/oauth/consent", request.nextUrl.origin);
