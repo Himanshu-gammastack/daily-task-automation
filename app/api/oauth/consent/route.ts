@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
@@ -15,28 +14,24 @@ export async function POST(request: NextRequest) {
     if (!CLIENT_ID || !TRANSACTION_SECRET) {
       return NextResponse.json(
         { error: "OAuth configuration missing" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
     // Verify the signed authorization transaction.
-    const transactionToken =
-      request.cookies.get("oauth_consent_txn")?.value;
+    const transactionToken = request.cookies.get("oauth_consent_txn")?.value;
 
     if (!transactionToken) {
       return NextResponse.json(
         { error: "Authorization session expired. Please reconnect." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     let transaction: jwt.JwtPayload;
 
     try {
-      const decoded = jwt.verify(
-        transactionToken,
-        TRANSACTION_SECRET
-      );
+      const decoded = jwt.verify(transactionToken, TRANSACTION_SECRET);
 
       if (typeof decoded === "string") {
         throw new Error("Invalid transaction");
@@ -46,7 +41,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json(
         { error: "Invalid or expired authorization session" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -61,7 +56,7 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Authorization user mismatch. Please reconnect." },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -76,7 +71,7 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Invalid authorization transaction" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -84,29 +79,29 @@ export async function POST(request: NextRequest) {
     const decision = formData.get("decision");
 
     const callbackUrl = new URL(transaction.redirectUri);
+
     callbackUrl.searchParams.set("state", transaction.state);
 
-    const response = NextResponse.redirect(callbackUrl);
-
-    // Remove the temporary transaction cookie.
-    response.cookies.set("oauth_consent_txn", "", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/api/oauth/consent",
-      maxAge: 0,
-    });
-
-    // User denied access.
     if (decision === "deny") {
       callbackUrl.searchParams.set("error", "access_denied");
+
+      const response = NextResponse.redirect(callbackUrl, 303);
+
+      response.cookies.set("oauth_consent_txn", "", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/api/oauth/consent",
+        maxAge: 0,
+      });
+
       return response;
     }
 
     if (decision !== "approve") {
       return NextResponse.json(
         { error: "Invalid consent decision" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -136,13 +131,23 @@ export async function POST(request: NextRequest) {
 
     callbackUrl.searchParams.set("code", authorizationCode);
 
+    const response = NextResponse.redirect(callbackUrl, 303);
+
+    response.cookies.set("oauth_consent_txn", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/api/oauth/consent",
+      maxAge: 0,
+    });
+
     return response;
   } catch (error) {
     console.error("OAuth consent error:", error);
 
     return NextResponse.json(
       { error: "Failed to process authorization consent" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
